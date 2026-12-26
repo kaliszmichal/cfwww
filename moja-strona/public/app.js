@@ -50,7 +50,7 @@
   var themeMeta = document.querySelector('meta[name="theme-color"]');
   function applyTheme(mode, save) {
     root.dataset.theme = mode;
-    themeMeta.content = mode === 'dark' ? '#0f1319' : '#eef1f3';
+    themeMeta.content = mode === 'dark' ? '#0b0b0b' : '#ffffff';
     themeBtn.setAttribute('aria-label', t(mode === 'dark' ? 'toLight' : 'toDark'));
     if (save) { try { localStorage.setItem('theme', mode); } catch (e) {} }
   }
