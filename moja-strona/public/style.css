@@ -147,7 +147,7 @@ a { color: inherit; }
 
 .cta { grid-column: span 2; display: grid; grid-template-rows: 1fr 1fr; gap: var(--gap); }
 .tile {
-  display: flex; flex-direction: column; justify-content: flex-end; gap: 1.5rem;
+  display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 1.5rem;
   padding: 1.6rem; min-height: 9rem;
   border-radius: var(--r); text-decoration: none;
   transition: transform 0.25s var(--ease);
