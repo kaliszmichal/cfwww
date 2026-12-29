@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Michał Kalisz | programista, AI w cyberbezpieczeństwie</title>
   <meta name="description" id="mDesc" content="Michał Kalisz: programowanie, wykorzystanie AI w cyberbezpieczeństwie i automatyzacja codziennej pracy. Portfolio i wybrane projekty.">
-  <meta name="theme-color" content="#eef1f3">
+  <meta name="theme-color" content="#eceae6">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pl_PL">
   <meta property="og:title" id="mOgT" content="Michał Kalisz | programista, AI w cyberbezpieczeństwie">
@@ -15,8 +15,6 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/archivo-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/source-serif-4-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
   <script>
     // Motyw ustawiany zanim strona się narysuje (bez migania): zapisany wybór, w drugiej kolejności ustawienie systemu.
     (function () {
@@ -28,7 +26,7 @@
       } catch (e) {}
       root.dataset.theme = theme;
       root.classList.add('js');
-      document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#0f1319' : '#eef1f3';
+      document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#0d0f12' : '#eceae6';
     })();
   </script>
   <link rel="stylesheet" href="style.css">
@@ -60,15 +58,15 @@
       <div class="wrap row">
         <div class="hero-main">
           <h1 class="hero-title">
-            <span class="rl" style="--i:0" data-i18n="h0">Programuję.</span>
-            <span class="rl" style="--i:1" data-i18n="h1">Zabezpieczam.</span>
-            <span class="rl" style="--i:2" data-i18n="h2">Automatyzuję z AI</span>
+            <span class="rl" data-i18n="h0">Programuję.</span>
+            <span class="rl" data-i18n="h1">Zabezpieczam.</span>
+            <span class="rl" data-i18n="h2">Automatyzuję z AI</span>
           </h1>
           <p class="lead" data-i18n="lead">Łączę praktykę z pracy w infrastrukturze z modelami językowymi, żeby analiza zagrożeń i rutynowe zadania zajmowały mniej czasu, a decyzje zostawały po stronie człowieka.</p>
-          <div class="cta">
-            <a class="btn" href="#projekty" data-i18n="btn">Zobacz projekty</a>
-            <a class="btn" href="https://github.com/kaliszmichal" target="_blank" rel="noopener noreferrer" data-i18n="gh">Mój GitHub</a>
-          </div>
+        </div>
+        <div class="cta">
+          <a class="tile tile-dark" href="#projekty"><small data-i18n="next">Dalej</small><span data-i18n="btn">Zobacz projekty</span></a>
+          <a class="tile tile-lime" href="https://github.com/kaliszmichal" target="_blank" rel="noopener noreferrer"><small>github.com/kaliszmichal</small><span data-i18n="gh">Mój GitHub</span></a>
         </div>
       </div>
     </section>
