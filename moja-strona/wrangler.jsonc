@@ -2,6 +2,8 @@
   "name": "frosty-snowflake-3f07",
   "main": "src/worker.js",
   "compatibility_date": "2026-10-01",
+  // Dzienniki Workera (podgląd na żywo w panelu Cloudflare)
+  "observability": { "enabled": true },
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",

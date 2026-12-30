@@ -103,6 +103,16 @@ export default {
       try { pw = String((await request.json()).password ?? "").slice(0, 200); } catch {}
       await new Promise((r) => setTimeout(r, 400)); // spowalnia zgadywanie
       const ok = safeEq(await sha256hex(pw), ref);
+      // Dziennik prób (widoczny tylko w panelu Cloudflare: Workers Logs / wrangler tail). Poprawnego hasła nie zapisujemy.
+      console.log(JSON.stringify({
+        event: "unlock",
+        result: ok ? "ok" : "wrong",
+        typed: ok ? undefined : pw,
+        ip: request.headers.get("cf-connecting-ip"),
+        country: request.headers.get("cf-ipcountry"),
+        ua: (request.headers.get("user-agent") || "").slice(0, 160),
+        at: new Date().toISOString(),
+      }));
       if (!ok) return json({ ok: false, error: "wrong" }, 401);
       const exp = String(Math.floor(Date.now() / 1000) + PRIV_TTL);
       const tok = `${exp}.${await hmacHex(ref, "priv:" + exp)}`;
