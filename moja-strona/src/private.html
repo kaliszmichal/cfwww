@@ -40,6 +40,7 @@
     .n-list time { display: block; margin-bottom: .25rem; font: 600 .8rem var(--f-display); color: var(--muted); }
     .n-del { margin-top: .6rem; padding: .35rem .9rem; border: 0; border-radius: 999px; background: transparent; box-shadow: inset 0 0 0 1px var(--rule); color: var(--muted); font: 600 .8rem var(--f-display); cursor: pointer; }
     .n-conf { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .6rem; }
+    .n-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .n-conf label { font: 600 .8rem var(--f-display); color: var(--muted); }
     .n-conf input { width: 6rem; padding: .45rem .8rem; border: 0; border-radius: 999px; background: var(--card); color: var(--ink); font: 400 .95rem var(--f-text); }
     .n-conf input:focus { outline: 2px solid var(--ink); }
@@ -66,7 +67,7 @@
         var box = document.createElement('div'), lb = document.createElement('label'), inp = document.createElement('input');
         var ok = document.createElement('button'), no = document.createElement('button'), er = document.createElement('span');
         box.className = 'n-conf'; inp.type = 'text'; inp.autocomplete = 'off'; inp.autocapitalize = 'off'; inp.id = 'c' + t.replace(/\D/g, '');
-        lb.htmlFor = inp.id; lb.textContent = 'Wpisz „del”, aby usunąć:';
+        lb.htmlFor = inp.id; lb.textContent = 'Potwierdzenie usunięcia'; lb.className = 'n-sr';
         ok.type = 'button'; ok.className = 'btn'; ok.textContent = 'Potwierdź';
         no.type = 'button'; no.className = 'n-del'; no.textContent = 'Anuluj'; er.className = 'n-err'; er.setAttribute('role', 'status');
         no.addEventListener('click', function () { box.remove(); del.hidden = false; });
@@ -74,7 +75,7 @@
           fetch('/api/notes', { method: 'DELETE', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ t: t, confirm: inp.value }) })
             .then(function (r) { return r.json(); })
             .then(function (d) { if (!d.ok) throw 0; render(d.notes); })
-            .catch(function () { er.textContent = 'Wpisz dokładnie: del'; inp.select(); });
+            .catch(function () { er.textContent = 'Nieprawidłowe potwierdzenie.'; inp.select(); });
         }
         ok.addEventListener('click', go);
         inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } });
