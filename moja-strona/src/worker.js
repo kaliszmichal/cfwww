@@ -1,4 +1,5 @@
 import { EmailMessage } from "cloudflare:email";
+import privateHtml from "./private.html";
 
 // Worker obsługuje tylko POST /api/contact; resztę serwują statyczne pliki z ./public.
 const MAX = { name: 100, email: 200, message: 5000 };
@@ -32,9 +33,56 @@ const sniff = (b) => {
 const wrap76 = (s) => s.replace(/(.{76})/g, "$1\r\n");
 const clean = (s) => String(s ?? "").replace(/[\r\n\u2028\u2029]+/g, " ").trim();
 
+// Strefa prywatna: hasło trzymane jako sekret Workera (PRIVATE_PASSWORD), po poprawnym haśle ciasteczko HttpOnly z podpisem HMAC
+const PRIV_TTL = 12 * 3600;
+const hmacHex = async (key, text) => {
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(key), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = new Uint8Array(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(text)));
+  return [...sig].map((x) => x.toString(16).padStart(2, "0")).join("");
+};
+const safeEq = (a, b) => {
+  if (a.length !== b.length) return false;
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+};
+const hasAccess = async (request, env) => {
+  if (!env.PRIVATE_PASSWORD) return false;
+  const m = (request.headers.get("cookie") || "").match(/(?:^|;\s*)priv=(\d+)\.([0-9a-f]{64})/);
+  if (!m || Number(m[1]) < Date.now() / 1000) return false;
+  return safeEq(m[2], await hmacHex(env.PRIVATE_PASSWORD, "priv:" + m[1]));
+};
+const cookie = (value, maxAge) => `priv=${value}; Max-Age=${maxAge}; Path=/; HttpOnly; Secure; SameSite=Strict`;
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+
+    if (url.pathname === "/prywatne") {
+      if (!(await hasAccess(request, env))) return Response.redirect(url.origin + "/", 302);
+      return new Response(privateHtml, {
+        headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" },
+      });
+    }
+    if (url.pathname === "/api/unlock" || url.pathname === "/api/lock") {
+      if (request.method !== "POST") return json({ ok: false, error: "method" }, 405);
+      const origin = request.headers.get("origin");
+      if (origin && new URL(origin).host !== url.host) return json({ ok: false, error: "origin" }, 403);
+      if (url.pathname === "/api/lock") {
+        return new Response(JSON.stringify({ ok: true }), { headers: { "content-type": "application/json", "set-cookie": cookie("", 0) } });
+      }
+      if (!env.PRIVATE_PASSWORD) return json({ ok: false, error: "config" }, 503);
+      let pw = "";
+      try { pw = String((await request.json()).password ?? "").slice(0, 200); } catch {}
+      await new Promise((r) => setTimeout(r, 400)); // spowalnia zgadywanie
+      const ok = safeEq(await hmacHex("pw", pw), await hmacHex("pw", env.PRIVATE_PASSWORD));
+      if (!ok) return json({ ok: false, error: "wrong" }, 401);
+      const exp = String(Math.floor(Date.now() / 1000) + PRIV_TTL);
+      const tok = `${exp}.${await hmacHex(env.PRIVATE_PASSWORD, "priv:" + exp)}`;
+      return new Response(JSON.stringify({ ok: true }), {
+        headers: { "content-type": "application/json", "cache-control": "no-store", "set-cookie": cookie(tok, PRIV_TTL) },
+      });
+    }
     if (url.pathname !== "/api/contact") return env.ASSETS.fetch(request);
     if (request.method !== "POST") return json({ ok: false, error: "method" }, 405);
 

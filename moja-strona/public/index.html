@@ -238,6 +238,20 @@
   </footer>
   <button class="to-top" id="toTop" type="button" aria-label="Wróć na górę strony"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 
+  <button class="priv-btn" id="privBtn" type="button" aria-label="Strefa prywatna" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8 8 0 0 1 9.8 4a8 8 0 1 0 10.2 10.2z"/></svg></button>
+  <dialog class="priv-dlg" id="privDlg" aria-labelledby="privT">
+    <form id="privForm" method="dialog" novalidate>
+      <h2 id="privT" data-i18n="pt">Strefa prywatna</h2>
+      <label for="privPw" data-i18n="pl">Hasło</label>
+      <input id="privPw" type="password" autocomplete="current-password" maxlength="200" required>
+      <p class="priv-status" id="privStatus" role="status" aria-live="polite"></p>
+      <div class="priv-row">
+        <button class="btn" id="privGo" type="submit" data-i18n="pg">Wejdź</button>
+        <button class="priv-cancel" id="privX" type="button" data-i18n="px">Anuluj</button>
+      </div>
+    </form>
+  </dialog>
+
   <script src="app.js" defer></script>
 </body>
 </html>

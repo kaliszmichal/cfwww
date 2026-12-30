@@ -284,6 +284,26 @@ a { color: inherit; }
 .foot { padding-block: 2rem 3rem; font: 400 0.88rem/1.5 var(--f-display); color: var(--muted); }
 .foot .wrap { display: flex; flex-wrap: wrap; justify-content: center; text-align: center; gap: 0.5rem 2rem; }
 
+/* Strefa prywatna: księżyc w lewym dolnym rogu i okienko z hasłem */
+.priv-btn {
+  position: fixed; left: max(1rem, env(safe-area-inset-left)); bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 40;
+  display: grid; place-items: center; width: 2.9rem; height: 2.9rem; border: 0; border-radius: 50%;
+  background: var(--card); color: var(--ink); box-shadow: 0 6px 18px rgba(0,0,0,.14); cursor: pointer; transition: background .2s, transform .2s var(--ease);
+}
+.priv-btn svg { width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+@media (hover: hover) { .priv-btn:hover { background: var(--lime); color: #16181c; } }
+.priv-dlg { width: min(24rem, calc(100% - 2rem)); padding: 1.75rem; border: 0; border-radius: var(--r); background: var(--card); color: var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+.priv-dlg::backdrop { background: rgba(10, 12, 15, 0.6); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.priv-dlg h2 { margin: 0 0 1rem; font: 800 1.5rem/1.1 var(--f-display); letter-spacing: -0.03em; }
+.priv-dlg label { display: block; margin-bottom: 0.35rem; font: 600 0.85rem/1.3 var(--f-display); color: var(--muted); }
+.priv-dlg input { display: block; width: 100%; padding: 0.85rem 1.1rem; border: 0; border-radius: 16px; background: var(--paper); color: var(--ink); font: 400 1rem/1.5 var(--f-text); }
+.priv-dlg input:focus { outline: 2px solid var(--ink); }
+.priv-status { min-height: 1.4rem; margin: 0.6rem 0 0; font: 500 0.9rem/1.4 var(--f-display); color: #c2410c; }
+:root[data-theme="dark"] .priv-status { color: #fb923c; }
+.priv-row { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.75rem; }
+.priv-cancel { padding: 0.8rem 1.2rem; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: 600 0.95rem var(--f-display); cursor: pointer; }
+.priv-dlg .btn:disabled { opacity: .6; }
+
 /* Tablet i telefon */
 @media (max-width: 860px) {
   .hero .row { grid-template-columns: minmax(0, 1fr); }

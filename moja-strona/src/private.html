@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Strefa prywatna | Michał Kalisz</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script>
+    (function () { var t = 'light'; try { var s = localStorage.getItem('theme'); if (s === 'light' || s === 'dark') t = s; else if (matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark'; } catch (e) {} document.documentElement.dataset.theme = t; })();
+  </script>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="wrap" style="padding-block: 6rem 4rem">
+    <p class="sec-title" style="margin-left:0"><a href="/" style="text-decoration:none">← Wróć na stronę główną</a></p>
+    <section class="area" style="margin-top:1rem">
+      <h3>Strefa prywatna</h3>
+      <p>Ta strona jest widoczna tylko po podaniu hasła. Treść do uzupełnienia.</p>
+      <p style="margin-top:1.5rem"><button class="btn" id="lock" type="button">Wyloguj</button></p>
+    </section>
+  </main>
+  <script>
+    document.getElementById('lock').addEventListener('click', function () {
+      fetch('/api/lock', { method: 'POST' }).then(function () { location.href = '/'; });
+    });
+  </script>
+</body>
+</html>
