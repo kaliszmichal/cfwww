@@ -203,6 +203,13 @@
   var privKey = '';
   function privSet(k) { privKey = k; privStatus.textContent = k ? t(k) : ''; }
   langHooks.push(function () { if (privKey) privStatus.textContent = t(privKey); });
+  function privVisibility() {
+    var atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
+    privBtn.classList.toggle('show', atBottom);
+  }
+  window.addEventListener('scroll', privVisibility, { passive: true });
+  window.addEventListener('resize', privVisibility);
+  privVisibility();
   privBtn.addEventListener('click', function () {
     privPw.value = ''; privSet('');
     if (privDlg.showModal) privDlg.showModal(); else privDlg.setAttribute('open', '');
