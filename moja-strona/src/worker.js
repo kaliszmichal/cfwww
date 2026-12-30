@@ -46,11 +46,16 @@ const safeEq = (a, b) => {
   for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return d === 0;
 };
+const sha256hex = async (text) =>
+  [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)))].map((x) => x.toString(16).padStart(2, "0")).join("");
+// Odcisk hasła: z sekretu PRIVATE_PASSWORD (zalecane) albo z publicznej zmiennej PRIVATE_PASSWORD_SHA256
+const passRef = async (env) => (env.PRIVATE_PASSWORD ? sha256hex(env.PRIVATE_PASSWORD) : env.PRIVATE_PASSWORD_SHA256 || "");
 const hasAccess = async (request, env) => {
-  if (!env.PRIVATE_PASSWORD) return false;
+  const ref = await passRef(env);
+  if (!ref) return false;
   const m = (request.headers.get("cookie") || "").match(/(?:^|;\s*)priv=(\d+)\.([0-9a-f]{64})/);
   if (!m || Number(m[1]) < Date.now() / 1000) return false;
-  return safeEq(m[2], await hmacHex(env.PRIVATE_PASSWORD, "priv:" + m[1]));
+  return safeEq(m[2], await hmacHex(ref, "priv:" + m[1]));
 };
 const cookie = (value, maxAge) => `priv=${value}; Max-Age=${maxAge}; Path=/; HttpOnly; Secure; SameSite=Strict`;
 
@@ -71,14 +76,15 @@ export default {
       if (url.pathname === "/api/lock") {
         return new Response(JSON.stringify({ ok: true }), { headers: { "content-type": "application/json", "set-cookie": cookie("", 0) } });
       }
-      if (!env.PRIVATE_PASSWORD) return json({ ok: false, error: "config" }, 503);
+      const ref = await passRef(env);
+      if (!ref) return json({ ok: false, error: "config" }, 503);
       let pw = "";
       try { pw = String((await request.json()).password ?? "").slice(0, 200); } catch {}
       await new Promise((r) => setTimeout(r, 400)); // spowalnia zgadywanie
-      const ok = safeEq(await hmacHex("pw", pw), await hmacHex("pw", env.PRIVATE_PASSWORD));
+      const ok = safeEq(await sha256hex(pw), ref);
       if (!ok) return json({ ok: false, error: "wrong" }, 401);
       const exp = String(Math.floor(Date.now() / 1000) + PRIV_TTL);
-      const tok = `${exp}.${await hmacHex(env.PRIVATE_PASSWORD, "priv:" + exp)}`;
+      const tok = `${exp}.${await hmacHex(ref, "priv:" + exp)}`;
       return new Response(JSON.stringify({ ok: true }), {
         headers: { "content-type": "application/json", "cache-control": "no-store", "set-cookie": cookie(tok, PRIV_TTL) },
       });
