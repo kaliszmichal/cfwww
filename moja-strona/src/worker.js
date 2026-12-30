@@ -76,6 +76,14 @@ export default {
       if (origin && new URL(origin).host !== url.host) return json({ ok: false, error: "origin" }, 403);
       const box = env.NOTES.get(env.NOTES.idFromName("main"));
       if (request.method === "GET") return json({ ok: true, notes: await box.list() });
+      if (request.method === "DELETE") {
+        // Usunięcie wymaga potwierdzenia: wpisania słowa "del"
+        let b = {};
+        try { b = await request.json(); } catch {}
+        if (String(b.confirm ?? "").trim().toLowerCase() !== "del") return json({ ok: false, error: "confirm" }, 403);
+        if (typeof b.t !== "string" || !b.t) return json({ ok: false, error: "invalid" }, 400);
+        return json({ ok: true, notes: await box.remove(b.t) });
+      }
       if (request.method !== "POST") return json({ ok: false, error: "method" }, 405);
       let text = "";
       try { text = String((await request.json()).text ?? "").replace(/\r\n?/g, "\n").trim().slice(0, 500); } catch {}

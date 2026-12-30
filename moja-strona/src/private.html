@@ -38,6 +38,13 @@
     .n-list { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; gap: .75rem; }
     .n-list li { padding: 1rem 1.2rem; border-radius: 18px; background: var(--paper); }
     .n-list time { display: block; margin-bottom: .25rem; font: 600 .8rem var(--f-display); color: var(--muted); }
+    .n-del { margin-top: .6rem; padding: .35rem .9rem; border: 0; border-radius: 999px; background: transparent; box-shadow: inset 0 0 0 1px var(--rule); color: var(--muted); font: 600 .8rem var(--f-display); cursor: pointer; }
+    .n-conf { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .6rem; }
+    .n-conf label { font: 600 .8rem var(--f-display); color: var(--muted); }
+    .n-conf input { width: 6rem; padding: .45rem .8rem; border: 0; border-radius: 999px; background: var(--card); color: var(--ink); font: 400 .95rem var(--f-text); }
+    .n-conf input:focus { outline: 2px solid var(--ink); }
+    .n-conf .btn { padding: .5rem 1rem; font-size: .85rem; }
+    .n-err { color: #c2410c; font: 500 .8rem var(--f-display); }
     .n-list p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); }
   </style>
   <script>
@@ -49,8 +56,30 @@
         notes.slice().reverse().forEach(function (n) {
           var li = document.createElement('li'), tm = document.createElement('time'), p = document.createElement('p');
           tm.dateTime = n.t; tm.textContent = fmt.format(new Date(n.t)); p.textContent = n.m;
-          li.appendChild(tm); li.appendChild(p); list.appendChild(li);
+          var del = document.createElement('button'); del.type = 'button'; del.className = 'n-del'; del.textContent = 'Usuń';
+          del.addEventListener('click', function () { askDelete(li, del, n.t); });
+          li.appendChild(tm); li.appendChild(p); li.appendChild(del); list.appendChild(li);
         });
+      }
+      function askDelete(li, del, t) {
+        del.hidden = true;
+        var box = document.createElement('div'), lb = document.createElement('label'), inp = document.createElement('input');
+        var ok = document.createElement('button'), no = document.createElement('button'), er = document.createElement('span');
+        box.className = 'n-conf'; inp.type = 'text'; inp.autocomplete = 'off'; inp.autocapitalize = 'off'; inp.id = 'c' + t.replace(/\D/g, '');
+        lb.htmlFor = inp.id; lb.textContent = 'Wpisz „del”, aby usunąć:';
+        ok.type = 'button'; ok.className = 'btn'; ok.textContent = 'Potwierdź';
+        no.type = 'button'; no.className = 'n-del'; no.textContent = 'Anuluj'; er.className = 'n-err'; er.setAttribute('role', 'status');
+        no.addEventListener('click', function () { box.remove(); del.hidden = false; });
+        function go() {
+          fetch('/api/notes', { method: 'DELETE', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ t: t, confirm: inp.value }) })
+            .then(function (r) { return r.json(); })
+            .then(function (d) { if (!d.ok) throw 0; render(d.notes); })
+            .catch(function () { er.textContent = 'Wpisz dokładnie: del'; inp.select(); });
+        }
+        ok.addEventListener('click', go);
+        inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+        box.appendChild(lb); box.appendChild(inp); box.appendChild(ok); box.appendChild(no); box.appendChild(er);
+        li.appendChild(box); inp.focus();
       }
       fetch('/api/notes').then(function (r) { return r.json(); }).then(function (d) { if (d.ok) render(d.notes); });
       document.getElementById('nform').addEventListener('submit', function (e) {

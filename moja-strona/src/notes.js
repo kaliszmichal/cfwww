@@ -14,4 +14,9 @@ export class Notes extends DurableObject {
     await this.ctx.storage.put("notes", notes);
     return notes;
   }
+  async remove(t) {
+    const notes = (await this.list()).filter((n) => n.t !== t);
+    await this.ctx.storage.put("notes", notes);
+    return notes;
+  }
 }
