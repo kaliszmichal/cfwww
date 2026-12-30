@@ -12,6 +12,9 @@
   "send_email": [
     { "name": "CONTACT_EMAIL", "destination_address": "kaliszowy@gmail.com" }
   ],
+  // Wiadomości ze strefy prywatnej: Durable Object (tworzy się sam przy wdrożeniu)
+  "durable_objects": { "bindings": [{ "name": "NOTES", "class_name": "Notes" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Notes"] }],
   "vars": {
     "TO_ADDRESS": "kaliszowy@gmail.com",
     // Nadawca musi należeć do domeny z włączonym Email Routing

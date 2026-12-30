@@ -16,10 +16,53 @@
     <p class="sec-title" style="margin-left:0"><a href="/" style="text-decoration:none">← Wróć na stronę główną</a></p>
     <section class="hero-main" style="margin-top:1rem; min-height: 20rem; justify-content: center">
       <h1 class="hero-title" style="font-size: clamp(2.2rem, 9vw, 5rem)">Cześć wielbicielko</h1>
-      <p><button class="btn" id="lock" type="button">Wyloguj</button></p>
     </section>
+
+    <section class="area" style="margin-top:14px">
+      <h3>Zostaw wiadomość</h3>
+      <form id="nform" style="margin-top:1rem">
+        <label for="ntext" class="n-lbl">Twoja wiadomość</label>
+        <textarea id="ntext" class="n-in" rows="3" maxlength="500" required></textarea>
+        <p style="margin-top:.75rem"><button class="btn" id="nsend" type="submit">Zapisz</button> <span id="nstat" class="n-stat" role="status" aria-live="polite"></span></p>
+      </form>
+      <ul id="nlist" class="n-list"></ul>
+    </section>
+
+    <p style="margin-top:1.25rem"><button class="btn" id="lock" type="button">Wyloguj</button></p>
   </main>
+  <style>
+    .n-lbl { display: block; margin-bottom: .35rem; font: 600 .85rem/1.3 var(--f-display); color: var(--muted); }
+    .n-in { display: block; width: 100%; padding: .85rem 1.1rem; border: 0; border-radius: 16px; background: var(--paper); color: var(--ink); font: 400 1rem/1.5 var(--f-text); resize: vertical; }
+    .n-in:focus { outline: 2px solid var(--ink); }
+    .n-stat { margin-left: .75rem; font: 500 .9rem var(--f-display); color: var(--muted); }
+    .n-list { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; gap: .75rem; }
+    .n-list li { padding: 1rem 1.2rem; border-radius: 18px; background: var(--paper); }
+    .n-list time { display: block; margin-bottom: .25rem; font: 600 .8rem var(--f-display); color: var(--muted); }
+    .n-list p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); }
+  </style>
   <script>
+    (function () {
+      var list = document.getElementById('nlist'), stat = document.getElementById('nstat');
+      var fmt = new Intl.DateTimeFormat('pl-PL', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Warsaw' });
+      function render(notes) {
+        list.textContent = '';
+        notes.slice().reverse().forEach(function (n) {
+          var li = document.createElement('li'), tm = document.createElement('time'), p = document.createElement('p');
+          tm.dateTime = n.t; tm.textContent = fmt.format(new Date(n.t)); p.textContent = n.m;
+          li.appendChild(tm); li.appendChild(p); list.appendChild(li);
+        });
+      }
+      fetch('/api/notes').then(function (r) { return r.json(); }).then(function (d) { if (d.ok) render(d.notes); });
+      document.getElementById('nform').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var ta = document.getElementById('ntext'); if (!ta.value.trim()) return;
+        stat.textContent = '';
+        fetch('/api/notes', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: ta.value }) })
+          .then(function (r) { return r.json(); })
+          .then(function (d) { if (!d.ok) throw 0; render(d.notes); ta.value = ''; })
+          .catch(function () { stat.textContent = 'Nie udało się zapisać. Spróbuj jeszcze raz.'; });
+      });
+    })();
     document.getElementById('lock').addEventListener('click', function () {
       fetch('/api/lock', { method: 'POST' }).then(function () { location.href = '/'; });
     });

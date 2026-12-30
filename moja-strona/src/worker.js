@@ -1,5 +1,6 @@
 import { EmailMessage } from "cloudflare:email";
 import privateHtml from "./private.html";
+export { Notes } from "./notes.js";
 
 // Worker obsługuje tylko POST /api/contact; resztę serwują statyczne pliki z ./public.
 const MAX = { name: 100, email: 200, message: 5000 };
@@ -68,6 +69,18 @@ export default {
       return new Response(privateHtml, {
         headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" },
       });
+    }
+    if (url.pathname === "/api/notes") {
+      if (!(await hasAccess(request, env))) return json({ ok: false, error: "auth" }, 401);
+      const origin = request.headers.get("origin");
+      if (origin && new URL(origin).host !== url.host) return json({ ok: false, error: "origin" }, 403);
+      const box = env.NOTES.get(env.NOTES.idFromName("main"));
+      if (request.method === "GET") return json({ ok: true, notes: await box.list() });
+      if (request.method !== "POST") return json({ ok: false, error: "method" }, 405);
+      let text = "";
+      try { text = String((await request.json()).text ?? "").replace(/\r\n?/g, "\n").trim().slice(0, 500); } catch {}
+      if (!text) return json({ ok: false, error: "invalid" }, 400);
+      return json({ ok: true, notes: await box.add(text) });
     }
     if (url.pathname === "/api/unlock" || url.pathname === "/api/lock") {
       if (request.method !== "POST") return json({ ok: false, error: "method" }, 405);
