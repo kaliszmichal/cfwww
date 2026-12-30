@@ -16,6 +16,19 @@ const b64 = (str) => {
   for (const b of bytes) bin += String.fromCharCode(b);
   return btoa(bin);
 };
+const MAX_FILE = 5 * 1024 * 1024;
+const b64bytes = (bytes) => {
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+};
+const startsWith = (b, sig) => sig.every((v, i) => b[i] === v);
+const sniff = (b) => {
+  if (startsWith(b, [0x25, 0x50, 0x44, 0x46, 0x2d])) return { mime: "application/pdf", ext: "pdf" };
+  if (startsWith(b, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) return { mime: "image/png", ext: "png" };
+  if (startsWith(b, [0xff, 0xd8, 0xff])) return { mime: "image/jpeg", ext: "jpg" };
+  return null;
+};
 const wrap76 = (s) => s.replace(/(.{76})/g, "$1\r\n");
 const clean = (s) => String(s ?? "").replace(/[\r\n\u2028\u2029]+/g, " ").trim();
 
@@ -29,8 +42,18 @@ export default {
     const origin = request.headers.get("origin");
     if (origin && new URL(origin).host !== url.host) return json({ ok: false, error: "origin" }, 403);
 
-    let data;
-    try { data = await request.json(); } catch { return json({ ok: false, error: "invalid" }, 400); }
+    let data = {}, file = null;
+    try {
+      const ct = request.headers.get("content-type") || "";
+      if (ct.includes("multipart/form-data")) {
+        const fd = await request.formData();
+        for (const k of ["name", "email", "message", "website"]) data[k] = fd.get(k);
+        const f = fd.get("file");
+        if (f && typeof f === "object" && f.size > 0) file = f;
+      } else {
+        data = await request.json();
+      }
+    } catch { return json({ ok: false, error: "invalid" }, 400); }
 
     // Pole-pułapka dla botów: człowiek go nie widzi i nie wypełni
     if (data.website) return json({ ok: true });
@@ -41,7 +64,18 @@ export default {
     if (!name || !EMAIL_RE.test(email) || message.length < 5) return json({ ok: false, error: "invalid" }, 400);
 
     const body = `Od: ${name} <${email}>\n\n${message}\n`;
-    const raw = [
+
+    // Załącznik: tylko PDF, PNG, JPG (sprawdzamy zawartość pliku, nie tylko nazwę), do 5 MB
+    let att = null;
+    if (file) {
+      if (file.size > MAX_FILE) return json({ ok: false, error: "size" }, 413);
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const kind = sniff(bytes);
+      if (!kind) return json({ ok: false, error: "file" }, 415);
+      att = { bytes, kind };
+    }
+
+    const head = [
       `From: Formularz strony <${env.FROM_ADDRESS}>`,
       `To: ${env.TO_ADDRESS}`,
       `Reply-To: ${email}`,
@@ -49,11 +83,32 @@ export default {
       `Message-ID: <${crypto.randomUUID()}@${url.host}>`,
       `Date: ${new Date().toUTCString()}`,
       "MIME-Version: 1.0",
-      "Content-Type: text/plain; charset=UTF-8",
-      "Content-Transfer-Encoding: base64",
-      "",
-      wrap76(b64(body)),
-    ].join("\r\n");
+    ];
+    let raw;
+    if (!att) {
+      raw = [...head, "Content-Type: text/plain; charset=UTF-8", "Content-Transfer-Encoding: base64", "", wrap76(b64(body))].join("\r\n");
+    } else {
+      const bd = "=_" + crypto.randomUUID();
+      const fname = `zalacznik.${att.kind.ext}`;
+      raw = [
+        ...head,
+        `Content-Type: multipart/mixed; boundary="${bd}"`,
+        "",
+        `--${bd}`,
+        "Content-Type: text/plain; charset=UTF-8",
+        "Content-Transfer-Encoding: base64",
+        "",
+        wrap76(b64(body)),
+        `--${bd}`,
+        `Content-Type: ${att.kind.mime}; name="${fname}"`,
+        "Content-Transfer-Encoding: base64",
+        `Content-Disposition: attachment; filename="${fname}"`,
+        "",
+        wrap76(b64bytes(att.bytes)),
+        `--${bd}--`,
+        "",
+      ].join("\r\n");
+    }
 
     try {
       await env.CONTACT_EMAIL.send(new EmailMessage(env.FROM_ADDRESS, env.TO_ADDRESS, raw));
