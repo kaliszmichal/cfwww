@@ -95,7 +95,7 @@ a { color: inherit; }
 }
 .nav-in { display: flex; align-items: center; justify-content: space-between; min-height: 4.25rem; }
 .mk { display: inline-flex; align-items: center; color: var(--ink); text-decoration: none; }
-.mk svg { display: block; height: 1.7rem; width: auto; fill: none; stroke: currentColor; stroke-width: 18; stroke-linecap: round; stroke-linejoin: round; }
+.mk svg { display: block; height: 2.04rem; width: auto; fill: none; stroke: currentColor; stroke-width: 18; stroke-linecap: round; stroke-linejoin: round; }
 .nav-right { display: flex; align-items: center; gap: 0.4rem; }
 .nav-links { display: flex; gap: 0.35rem; }
 .nav-links a, .lang, .theme {
@@ -125,8 +125,8 @@ a { color: inherit; }
 
 /* Hero */
 .hero { padding-top: clamp(6rem, 12vw, 7.5rem); }
-.brand { display: flex; align-items: center; gap: 0.9rem; }
-.bits { display: grid; grid-template-columns: repeat(8, 0.5rem); grid-auto-rows: 0.4rem; width: max-content; font: 400 0.38rem/1 var(--f-log); color: var(--muted); user-select: none; -webkit-mask-image: linear-gradient(to right, #000 0%, transparent 100%); mask-image: linear-gradient(to right, #000 0%, transparent 100%); }
+.brand { display: flex; align-items: center; gap: 1rem; }
+.bits { display: grid; grid-template-columns: repeat(8, 0.6rem); grid-auto-rows: 0.48rem; width: max-content; font: 400 0.456rem/1 var(--f-log); color: var(--muted); user-select: none; -webkit-mask-image: linear-gradient(to right, #000 0%, transparent 100%); mask-image: linear-gradient(to right, #000 0%, transparent 100%); }
 .bits .d { display: grid; place-items: center; opacity: 0.3; transition: opacity 0.9s ease; }
 .bits .d.f { opacity: 0.75; transition-duration: 0.15s; }
 .hero .row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--gap); }
