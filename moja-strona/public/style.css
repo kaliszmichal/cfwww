@@ -125,7 +125,10 @@ a { color: inherit; }
 
 /* Hero */
 .hero { padding-top: clamp(6rem, 12vw, 7.5rem); }
-.brand { display: flex; align-items: center; }
+.brand { display: flex; align-items: center; gap: 0.9rem; }
+.bits { display: grid; grid-template-columns: repeat(8, 0.5rem); grid-auto-rows: 0.4rem; width: max-content; font: 400 0.38rem/1 var(--f-log); color: var(--muted); user-select: none; -webkit-mask-image: linear-gradient(to right, #000 0%, transparent 100%); mask-image: linear-gradient(to right, #000 0%, transparent 100%); }
+.bits .d { display: grid; place-items: center; opacity: 0.3; transition: opacity 0.9s ease; }
+.bits .d.f { opacity: 0.75; transition-duration: 0.15s; }
 .hero .row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--gap); }
 .hero-main {
   grid-column: span 4; container-type: inline-size;

@@ -196,6 +196,30 @@
     cfSend.disabled = false;
   });
 
+  /* Delikatny strumień zer i jedynek obok logo MK */
+  var bitsEl = document.getElementById('bits');
+  if (bitsEl) {
+    var digits = [];
+    for (var k = 0; k < 32; k++) {
+      var d = document.createElement('span');
+      d.className = 'd';
+      d.textContent = Math.random() < 0.5 ? '0' : '1';
+      bitsEl.appendChild(d);
+      digits.push(d);
+    }
+    if (!reduce) {
+      setInterval(function () {
+        if (document.hidden) return;
+        for (var n = 0; n < 2; n++) {
+          var el = digits[Math.floor(Math.random() * digits.length)];
+          el.textContent = el.textContent === '0' ? '1' : '0';
+          el.classList.add('f');
+          setTimeout(function (e) { e.classList.remove('f'); }.bind(null, el), 260);
+        }
+      }, 1730);
+    }
+  }
+
   /* Strefa prywatna: okienko z hasłem, sprawdzane po stronie serwera */
   var privBtn = document.getElementById('privBtn'), privDlg = document.getElementById('privDlg');
   var privForm = document.getElementById('privForm'), privPw = document.getElementById('privPw');
