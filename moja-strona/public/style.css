@@ -35,6 +35,8 @@
   --panel-line: rgba(255, 255, 255, 0.1);
   --dark-card: #16181c;
   --dark-ink: #ffffff;
+  --tile: #d6d4cf;
+  --tile-2: #e2e0db;
 
   --f-display: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-text: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -57,6 +59,8 @@
   --panel: #0a0c0f;
   --dark-card: #eef0f3;
   --dark-ink: #16181c;
+  --tile: #2a2e35;
+  --tile-2: #21252b;
   color-scheme: dark;
 }
 
@@ -157,8 +161,8 @@ a { color: inherit; }
   transition: transform 0.25s var(--ease);
 }
 .tile span { font: 600 clamp(1.3rem, 2.6vw, 1.65rem)/1.15 var(--f-display); letter-spacing: -0.02em; }
-.tile-dark { background: var(--dark-card); color: var(--dark-ink); }
-.tile-lime { background: var(--lime); color: #16181c; }
+.tile-dark, .tile-lime { background: var(--tile); color: var(--ink); }
+.tile-lime { background: var(--tile-2); }
 .tile-dark span::after { content: " ↓"; }
 .tile-lime span::after { content: " ↗"; }
 @media (hover: hover) { .tile:hover { transform: translateY(-3px); } }
