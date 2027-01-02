@@ -80,6 +80,7 @@ body {
 }
 ::selection { background: var(--lime); color: #16181c; }
 a { color: inherit; }
+button, a, summary { -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 8px; }
 
 .wrap { width: min(1160px, calc(100% - 2 * var(--gut))); margin-inline: auto; }
@@ -230,6 +231,7 @@ a { color: inherit; }
   width: 100%; min-height: 11.5rem; padding: clamp(1.5rem, 3vw, 2rem);
   border: 0; border-radius: var(--r); background: none; color: inherit;
   font: inherit; text-align: left; cursor: pointer; align-content: space-between;
+  -webkit-user-select: none; user-select: none; touch-action: manipulation;
 }
 .proj-name { grid-column: 1; grid-row: 2; justify-self: start; display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.7rem; font: 800 clamp(1.45rem, 2.8vw, 1.95rem) / 1.1 var(--f-display); letter-spacing: -0.03em; }
 .badge { display: inline-block; padding: 0.15rem 0.6rem; border: 1px solid var(--rule); border-radius: 999px; font: 600 0.72rem/1.3 var(--f-display); letter-spacing: 0; color: var(--muted); }
